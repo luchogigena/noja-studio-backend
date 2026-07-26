@@ -27,7 +27,7 @@ const obtenerProductoPorId = async (req, res, next) => {
 // POST /api/productos
 const crearProducto = async (req, res, next) => {
   try {
-    const { nombre, descripcion, precio, stock, categoria } = req.body;
+    const { nombre, descripcion, precio, stock, categoria,imagen } = req.body;
 
     const nuevoProducto = await Producto.create({
       nombre,
