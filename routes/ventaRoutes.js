@@ -1,8 +1,10 @@
-const express = require('express');
+import express from 'express';
+import { obtenerVentas, obtenerVentaPorId, crearVenta, obtenerMisCompras } from '../controllers/ventaController.js';
+import { protegerRuta, esAdmin } from '../middlewares/authMiddleware.js';
+import validateId from '../middlewares/validateId.js';
+
 const router = express.Router();
-const { obtenerVentas, obtenerVentaPorId, crearVenta, obtenerMisCompras } = require('../controllers/ventaController');
-const { protegerRuta, esAdmin } = require('../middlewares/authMiddleware');
-const validateId = require('../middlewares/validateId');
+
 
 router.get('/', protegerRuta, esAdmin, obtenerVentas);
 router.get('/mis-compras', protegerRuta, obtenerMisCompras);
@@ -10,4 +12,4 @@ router.get('/:id', protegerRuta, esAdmin, validateId, obtenerVentaPorId);
 router.post('/', protegerRuta, crearVenta);
 
 
-module.exports = router;
+export default router;

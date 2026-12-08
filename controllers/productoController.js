@@ -1,5 +1,5 @@
-const Producto = require('../models/Producto');
-const Venta = require('../models/Venta');
+import Producto from '../models/Producto.js';
+import Venta from '../models/Venta.js';
 
 // GET /api/productos
 const obtenerProductos = async (req, res, next) => {
@@ -90,7 +90,7 @@ const eliminarProducto = async (req, res, next) => {
   }
 };
 
-module.exports = {
+export {
   obtenerProductos,
   obtenerProductoPorId,
   crearProducto,

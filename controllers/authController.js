@@ -1,6 +1,7 @@
-const Usuario = require('../models/Usuario');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+import Usuario from '../models/Usuario.js';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+
 
 // Genera un token JWT para un usuario
 const generarToken = (usuario) => {
@@ -77,4 +78,4 @@ const login = async (req, res, next) => {
   }
 };
 
-module.exports = { registrar, login };
+export { registrar, login };

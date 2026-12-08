@@ -27,4 +27,4 @@ const errorHandler = (err, req, res, next) => {
   res.status(statusCode).json({ mensaje });
 };
 
-module.exports = errorHandler;
+export default errorHandler;

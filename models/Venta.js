@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const ventaSchema = new mongoose.Schema(
   {
@@ -28,4 +28,4 @@ const ventaSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model('Venta', ventaSchema);
+export default mongoose.model('Venta', ventaSchema);

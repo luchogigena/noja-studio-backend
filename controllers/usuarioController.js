@@ -1,5 +1,5 @@
-const Usuario = require('../models/Usuario');
-const Venta = require('../models/Venta');
+import Usuario from '../models/Usuario.js';
+import Venta from '../models/Venta.js';
 
 // GET /api/usuarios/perfil
 const obtenerPerfil = async (req, res, next) => {
@@ -42,4 +42,4 @@ const eliminarUsuario = async (req, res, next) => {
   }
 };
 
-module.exports = { obtenerPerfil, obtenerUsuarios, eliminarUsuario };
+export { obtenerPerfil, obtenerUsuarios, eliminarUsuario };

@@ -1,11 +1,12 @@
-const express = require('express');
+import express from 'express';
+import { obtenerPerfil, obtenerUsuarios, eliminarUsuario } from '../controllers/usuarioController.js';
+import { protegerRuta, esAdmin } from '../middlewares/authMiddleware.js';
+import validateId from '../middlewares/validateId.js';
+
 const router = express.Router();
-const { obtenerPerfil, obtenerUsuarios, eliminarUsuario } = require('../controllers/usuarioController');
-const { protegerRuta, esAdmin } = require('../middlewares/authMiddleware');
-const validateId = require('../middlewares/validateId');
 
 router.get('/perfil', protegerRuta, obtenerPerfil);
 router.get('/', protegerRuta, esAdmin, obtenerUsuarios);
 router.delete('/:id', protegerRuta, esAdmin, validateId, eliminarUsuario);
 
-module.exports = router;
+export default router;

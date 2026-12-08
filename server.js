@@ -1,12 +1,13 @@
-require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
-const connectDB = require('./config/db');
-const authRoutes = require('./routes/authRoutes');
-const productoRoutes = require('./routes/productoRoutes');
-const ventaRoutes = require('./routes/ventaRoutes');
-const usuarioRoutes = require('./routes/usuarioRoutes');
-const errorHandler = require('./middlewares/errorHandler');
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import connectDB from './config/db.js';
+import authRoutes from './routes/authRoutes.js';
+import productoRoutes from './routes/productoRoutes.js';
+import ventaRoutes from './routes/ventaRoutes.js';
+import usuarioRoutes from './routes/usuarioRoutes.js';
+import errorHandler from './middlewares/errorHandler.js';
+
 
 
 // Conectamos a la base de datos

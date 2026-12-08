@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const validateId = (req, res, next) => {
   const { id } = req.params;
@@ -10,4 +10,4 @@ const validateId = (req, res, next) => {
   next();
 };
 
-module.exports = validateId;
+export default validateId;

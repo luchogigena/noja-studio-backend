@@ -1,5 +1,5 @@
-const jwt = require('jsonwebtoken');
-const Usuario = require('../models/Usuario');
+import jwt from 'jsonwebtoken'; 
+import Usuario from '../models/Usuario.js';
 
 const protegerRuta = async (req, res, next) => {
   try {
@@ -33,4 +33,4 @@ const esAdmin = (req, res, next) => {
   }
 };
 
-module.exports = { protegerRuta, esAdmin };
+export { protegerRuta, esAdmin };

@@ -1,5 +1,4 @@
-const mongoose = require('mongoose');
-
+import mongoose from 'mongoose';
 const productoSchema = new mongoose.Schema(
   {
     nombre: {
@@ -13,14 +12,14 @@ const productoSchema = new mongoose.Schema(
       default: '',
     },
     precio: {
-  type: Number,
-  required: [true, 'El precio es obligatorio'],
-  validate: {
-    validator: (valor) => valor > 0,
-    message: 'El precio debe ser mayor a 0',
-  },
-},
-    
+      type: Number,
+      required: [true, 'El precio es obligatorio'],
+      validate: {
+        validator: (valor) => valor > 0,
+        message: 'El precio debe ser mayor a 0',
+      },
+    },
+
     stock: {
       type: Number,
       required: [true, 'El stock es obligatorio'],
@@ -32,15 +31,15 @@ const productoSchema = new mongoose.Schema(
       enum: ['producto terminado', 'material', 'workshop'],
       required: [true, 'La categoría es obligatoria'],
     },
-    
-imagen: {
-  type: String,
-  default: '',
-},
+
+    imagen: {
+      type: String,
+      default: '',
+    },
   },
   {
     timestamps: true,
   }
 );
 
-module.exports = mongoose.model('Producto', productoSchema);
+export default mongoose.model('Producto', productoSchema);
