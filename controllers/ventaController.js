@@ -6,7 +6,7 @@ const obtenerVentas = async (req, res, next) => {
   try {
     const ventas = await Venta.find()
       .populate('usuario', 'nombre email')
-      .populate('producto', 'nombre precio categoria');
+            .populate('productos.producto', 'nombre precio categoria imagen');
     res.json(ventas);
   } catch (error) {
     next(error);
@@ -18,8 +18,7 @@ const obtenerVentaPorId = async (req, res, next) => {
   try {
     const venta = await Venta.findById(req.params.id)
       .populate('usuario', 'nombre email')
-      .populate('producto', 'nombre precio categoria');
-
+            .populate('productos.producto', 'nombre precio categoria imagen');
     if (!venta) {
       return res.status(404).json({ mensaje: 'Venta no encontrada' });
     }
@@ -32,45 +31,73 @@ const obtenerVentaPorId = async (req, res, next) => {
 const obtenerMisCompras = async (req, res, next) => {
   try {
     const ventas = await Venta.find({ usuario: req.usuario._id })
-      .populate('producto', 'nombre precio categoria imagen')
-      .sort({ createdAt: -1 });
+           .populate('productos.producto', 'nombre precio categoria imagen')
+      .sort({ fecha: -1 });
 
     res.json(ventas);
   } catch (error) {
     next(error);
   }
 };
+
 // POST /api/ventas
+// Body esperado: { productos: [ { productoId, cantidad }, ... ] }
 const crearVenta = async (req, res, next) => {
   try {
-    const { productoId, cantidad } = req.body;
+    const { productos } = req.body;
 
-    const producto = await Producto.findById(productoId);
-    if (!producto) {
-      return res.status(404).json({ mensaje: 'Producto no encontrado' });
+    // Validación inicial: tiene que venir un array con al menos un producto
+    if (!Array.isArray(productos) || productos.length === 0) {
+      return res.status(400).json({ mensaje: 'La venta debe incluir al menos un producto' });
     }
 
-    if (producto.stock < cantidad) {
-      return res.status(400).json({
-        mensaje: `Stock insuficiente. Disponible: ${producto.stock}, solicitado: ${cantidad}`,
-      });
+    // FASE 1: validar TODOS los productos antes de tocar el stock
+    const items = [];
+    let total = 0;
+
+    for (const { productoId, cantidad } of productos) {
+      if (!Number.isInteger(cantidad) || cantidad < 1) {
+        return res.status(400).json({
+          mensaje: 'La cantidad de cada producto debe ser un número entero mayor a 0',
+        });
+      }
+
+      const producto = await Producto.findById(productoId);
+      if (!producto) {
+        return res.status(404).json({ mensaje: `Producto no encontrado: ${productoId}` });
+      }
+
+      if (producto.stock < cantidad) {
+        return res.status(400).json({
+          mensaje: `Stock insuficiente para "${producto.nombre}". Disponible: ${producto.stock}, solicitado: ${cantidad}`,
+        });
+      }
+
+      items.push({ producto, cantidad });
+      total += producto.precio * cantidad;
     }
 
-    const total = producto.precio * cantidad;
-
+    // FASE 2: crear la venta con todos los renglones
     const nuevaVenta = await Venta.create({
       usuario: req.usuario._id,
-      producto: producto._id,
-      cantidad,
+      productos: items.map(({ producto, cantidad }) => ({
+        producto: producto._id,
+        cantidad,
+        precioUnitario: producto.precio,
+      })),
       total,
     });
 
-    producto.stock -= cantidad;
-    await producto.save();
+    // FASE 3: descontar el stock de cada producto
+    for (const { producto, cantidad } of items) {
+      producto.stock -= cantidad;
+      await producto.save();
+    }
 
+    // Devolver la venta con los datos completos del usuario y los productos
     const ventaCompleta = await Venta.findById(nuevaVenta._id)
       .populate('usuario', 'nombre email')
-      .populate('producto', 'nombre precio categoria');
+      .populate('productos.producto', 'nombre precio categoria imagen');
 
     res.status(201).json(ventaCompleta);
   } catch (error) {

@@ -76,7 +76,7 @@ const eliminarProducto = async (req, res, next) => {
       return res.status(404).json({ mensaje: 'Producto no encontrado' });
     }
 
-    const tieneVentas = await Venta.exists({ producto: producto._id });
+        const tieneVentas = await Venta.exists({ 'productos.producto': producto._id });
     if (tieneVentas) {
       return res.status(400).json({
         mensaje: 'No se puede eliminar el producto porque tiene ventas asociadas',
