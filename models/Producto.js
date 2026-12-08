@@ -13,10 +13,14 @@ const productoSchema = new mongoose.Schema(
       default: '',
     },
     precio: {
-      type: Number,
-      required: [true, 'El precio es obligatorio'],
-      min: [0, 'El precio no puede ser negativo'],
-    },
+  type: Number,
+  required: [true, 'El precio es obligatorio'],
+  validate: {
+    validator: (valor) => valor > 0,
+    message: 'El precio debe ser mayor a 0',
+  },
+},
+    
     stock: {
       type: Number,
       required: [true, 'El stock es obligatorio'],
