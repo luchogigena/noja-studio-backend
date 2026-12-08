@@ -30,7 +30,7 @@ const eliminarUsuario = async (req, res, next) => {
 
     const tieneVentas = await Venta.exists({ usuario: usuario._id });
     if (tieneVentas) {
-      return res.status(400).json({
+      return res.status(409).json({
         mensaje: 'No se puede eliminar el usuario porque tiene ventas registradas',
       });
     }

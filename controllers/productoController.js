@@ -27,7 +27,7 @@ const obtenerProductoPorId = async (req, res, next) => {
 // POST /api/productos
 const crearProducto = async (req, res, next) => {
   try {
-    const { nombre, descripcion, precio, stock, categoria,imagen } = req.body;
+    const { nombre, descripcion, precio, stock, categoria, imagen } = req.body;
 
     const nuevoProducto = await Producto.create({
       nombre,
@@ -52,7 +52,7 @@ const actualizarProducto = async (req, res, next) => {
       return res.status(404).json({ mensaje: 'Producto no encontrado' });
     }
 
-    const { nombre, descripcion, precio, stock, categoria,imagen } = req.body;
+    const { nombre, descripcion, precio, stock, categoria, imagen } = req.body;
 
     producto.nombre = nombre ?? producto.nombre;
     producto.descripcion = descripcion ?? producto.descripcion;
@@ -76,9 +76,9 @@ const eliminarProducto = async (req, res, next) => {
       return res.status(404).json({ mensaje: 'Producto no encontrado' });
     }
 
-        const tieneVentas = await Venta.exists({ 'productos.producto': producto._id });
+    const tieneVentas = await Venta.exists({ 'productos.producto': producto._id });
     if (tieneVentas) {
-      return res.status(400).json({
+      return res.status(409).json({
         mensaje: 'No se puede eliminar el producto porque tiene ventas asociadas',
       });
     }
