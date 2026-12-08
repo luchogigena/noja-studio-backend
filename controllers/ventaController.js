@@ -6,7 +6,7 @@ const obtenerVentas = async (req, res, next) => {
   try {
     const ventas = await Venta.find()
       .populate('usuario', 'nombre email')
-            .populate('productos.producto', 'nombre precio categoria imagen');
+      .populate('productos.producto', 'nombre precio categoria imagen');
     res.json(ventas);
   } catch (error) {
     next(error);
@@ -18,7 +18,7 @@ const obtenerVentaPorId = async (req, res, next) => {
   try {
     const venta = await Venta.findById(req.params.id)
       .populate('usuario', 'nombre email')
-            .populate('productos.producto', 'nombre precio categoria imagen');
+      .populate('productos.producto', 'nombre precio categoria imagen');
     if (!venta) {
       return res.status(404).json({ mensaje: 'Venta no encontrada' });
     }
@@ -31,7 +31,7 @@ const obtenerVentaPorId = async (req, res, next) => {
 const obtenerMisCompras = async (req, res, next) => {
   try {
     const ventas = await Venta.find({ usuario: req.usuario._id })
-           .populate('productos.producto', 'nombre precio categoria imagen')
+      .populate('productos.producto', 'nombre precio categoria imagen')
       .sort({ fecha: -1 });
 
     res.json(ventas);
@@ -105,4 +105,27 @@ const crearVenta = async (req, res, next) => {
   }
 };
 
-export { obtenerVentas, obtenerVentaPorId, crearVenta, obtenerMisCompras };
+// DELETE /api/ventas/:id
+// Política: solo el admin puede anular una venta. Al anularla, se repone el stock de cada producto.
+const eliminarVenta = async (req, res, next) => {
+  try {
+    const venta = await Venta.findById(req.params.id);
+    if (!venta) {
+      return res.status(404).json({ mensaje: 'Venta no encontrada' });
+    }
+
+    // Devolver al stock las unidades de cada renglón
+    for (const item of venta.productos) {
+      await Producto.findByIdAndUpdate(item.producto, {
+        $inc: { stock: item.cantidad },
+      });
+    }
+
+    await venta.deleteOne();
+    res.json({ mensaje: 'Venta anulada correctamente. El stock fue repuesto.' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { obtenerVentas, obtenerVentaPorId, crearVenta, obtenerMisCompras, eliminarVenta };
