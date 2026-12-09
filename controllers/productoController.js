@@ -2,9 +2,44 @@ import Producto from '../models/Producto.js';
 import Venta from '../models/Venta.js';
 
 // GET /api/productos
+// Filtros opcionales (query params):
+//   ?categoria=material
+//   ?precioMin=100&precioMax=2000
+//   ?q=resina   (busca en nombre y descripción, sin distinguir mayúsculas)
 const obtenerProductos = async (req, res, next) => {
   try {
-    const productos = await Producto.find();
+    const { categoria, precioMin, precioMax, q } = req.query;
+    const filtro = {};
+
+    // Filtro 1: categoría exacta
+    if (categoria) {
+      filtro.categoria = categoria;
+    }
+
+    // Filtro 2: rango de precio
+    if (precioMin || precioMax) {
+      const min = Number(precioMin);
+      const max = Number(precioMax);
+
+      if ((precioMin && isNaN(min)) || (precioMax && isNaN(max))) {
+        return res.status(400).json({ mensaje: 'precioMin y precioMax deben ser números' });
+      }
+
+      filtro.precio = {};
+      if (precioMin) filtro.precio.$gte = min;
+      if (precioMax) filtro.precio.$lte = max;
+    }
+
+    // Filtro 3: texto en nombre o descripción
+    if (q) {
+      const textoSeguro = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filtro.$or = [
+        { nombre: { $regex: textoSeguro, $options: 'i' } },
+        { descripcion: { $regex: textoSeguro, $options: 'i' } },
+      ];
+    }
+
+    const productos = await Producto.find(filtro);
     res.json(productos);
   } catch (error) {
     next(error);
