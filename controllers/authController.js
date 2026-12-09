@@ -16,6 +16,13 @@ const generarToken = (usuario) => {
 const registrar = async (req, res, next) => {
   try {
     const { nombre, email, password } = req.body;
+       if (!nombre || !email || !password) {
+      return res.status(400).json({ mensaje: 'Nombre, email y contraseña son obligatorios' });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 6 caracteres' });
+    }
 
     const existeUsuario = await Usuario.findOne({ email });
     if (existeUsuario) {
@@ -52,13 +59,7 @@ const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-        if (!nombre || !email || !password) {
-      return res.status(400).json({ mensaje: 'Nombre, email y contraseña son obligatorios' });
-    }
-
-    if (password.length < 6) {
-      return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 6 caracteres' });
-    }
+     
 
     const usuario = await Usuario.findOne({ email });
     if (!usuario) {
