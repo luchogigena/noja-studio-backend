@@ -42,4 +42,23 @@ const eliminarUsuario = async (req, res, next) => {
   }
 };
 
-export { obtenerPerfil, obtenerUsuarios, eliminarUsuario };
+
+// GET /api/usuarios/:id/ventas
+const obtenerVentasDeUsuario = async (req, res, next) => {
+  try {
+    const usuario = await Usuario.findById(req.params.id);
+    if (!usuario) {
+      return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    }
+
+    const ventas = await Venta.find({ usuario: usuario._id })
+      .populate('productos.producto', 'nombre precio categoria imagen')
+      .sort({ fecha: -1 });
+
+    res.json(ventas);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { obtenerPerfil, obtenerUsuarios, eliminarUsuario, obtenerVentasDeUsuario };

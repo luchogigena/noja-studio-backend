@@ -16,7 +16,7 @@ const generarToken = (usuario) => {
 const registrar = async (req, res, next) => {
   try {
     const { nombre, email, password } = req.body;
-       if (!nombre || !email || !password) {
+    if (!nombre || !email || !password) {
       return res.status(400).json({ mensaje: 'Nombre, email y contraseña son obligatorios' });
     }
 
@@ -59,7 +59,7 @@ const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-     
+
 
     const usuario = await Usuario.findOne({ email });
     if (!usuario) {
